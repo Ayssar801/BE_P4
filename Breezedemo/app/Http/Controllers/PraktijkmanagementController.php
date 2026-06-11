@@ -3,9 +3,16 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\User;
 
 class PraktijkmanagementController extends Controller
 {
+    private $userModel;
+
+    public function __construct()
+    {
+        $this->userModel = new User();
+    }
     /**
      * Display a listing of the resource.
      */
@@ -38,7 +45,12 @@ class PraktijkmanagementController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $user = User::findOrFail($id);
+
+        return view('Praktijkmanagement.show', [
+            'title' => 'Gebruikersdetails',
+            'user' => $user,
+        ]);
     }
 
     /**
@@ -46,7 +58,12 @@ class PraktijkmanagementController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $user = User::findOrFail($id);
+
+        return view('Praktijkmanagement.edit', [
+            'title' => 'Gebruiker Wijzigen',
+            'user' => $user,
+        ]);
     }
 
     /**
@@ -54,7 +71,21 @@ class PraktijkmanagementController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $user = User::findOrFail($id);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email,'.$user->id],
+            'rolename' => ['required', 'string', 'in:patient,tandarts,mondhygienist,assistent,praktijkmanagement'],
+        ]);
+
+        $user->update([
+            'name' => $request->name,
+            'email' => $request->email,
+            'rolename' => $request->rolename,
+        ]);
+
+        return redirect()->route('praktijkmanagement.userroles')->with('success', 'Gebruiker is succesvol bijgewerkt.');
     }
 
     /**
@@ -62,6 +93,24 @@ class PraktijkmanagementController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $user = User::findOrFail($id);
+
+        if ($user->id === auth()->user()->id) {
+            return redirect()->route('praktijkmanagement.userroles')->with('error', 'Je kunt je eigen account niet verwijderen.');
+        }
+
+        $user->delete();
+
+        return redirect()->route('praktijkmanagement.userroles')->with('success', 'Gebruiker is succesvol verwijderd.');
+    }
+
+    public function manageUserroles()
+    {
+        $users = $this->userModel->sp_GetAllUsers(auth()->user()->id);
+
+        return view('Praktijkmanagement.userroles', [
+            'title' => 'Gebruikersrollen',
+            'users' => $users
+        ]);
     }
 }
