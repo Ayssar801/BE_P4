@@ -28,6 +28,7 @@
                         >
                             Dashboard
                         </a>
+                        <a href="/allergeen">Allergeen</a>
                     @else
                         <a
                             href="{{ route('login') }}"

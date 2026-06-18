@@ -6,11 +6,24 @@ use App\Http\Controllers\MondhygienistController;
 use App\Http\Controllers\PraktijkmanagementController;
 use App\Http\Controllers\AssistentController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\AllergeenController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/allergeen', [AllergeenController::class, 'index'])->name('allergeen.index');
+
+Route::get('/allergeen/create', [AllergeenController::class, 'create'])->name('allergeen.create');
+
+Route::post('/allergeen/create', [AllergeenController::class, 'store'])->name('allergeen.store');
+
+Route::delete('/allergeen/{id}', [AllergeenController::class, 'destroy'])->name('allergeen.destroy');
+
+Route::get('/allergeen/{id}/edit', [AllergeenController::class, 'edit'])->name('allergeen.edit');
+
+Route::put('/allergeen/{id}', [AllergeenController::class, 'update'])->name('allergeen.update');
 
 Route::get('/tandarts', [TandartsController::class, 'index'])
     ->name('tandarts.index')
